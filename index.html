@@ -66,6 +66,7 @@ nav a:hover{color:var(--ink)}
 .stats .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
 .stats .row b{display:block;font:800 2rem/1 var(--display);font-stretch:85%}
 .stats span,.stats p{color:var(--mute);font-size:.95rem}
+.stats .fine{margin-top:18px;font-size:.8rem}
 
 /* How I work */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
@@ -155,12 +156,13 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
             <a class="btn ghost" href="#work" data-go="venue">In-venue</a>
           </div>
         </div>
-        <!-- EDIT: replace these placeholder numbers with your real totals -->
+        <!-- Gondola totals as of Dec 10, 2026. To update: change the data-n numbers and the date below. -->
         <div class="stats">
           <p class="kick">Across all channels</p>
-          <div class="big">00M+</div>
+          <div class="big" data-n="131556634" data-f="m+">131.5M+</div>
           <p>Views across all channels</p>
-          <div class="row"><div><b>000</b><span>Credited posts</span></div><div><b>000K</b><span>Total likes</span></div></div>
+          <div class="row"><div><b data-n="109" data-f="n">109</b><span>Credited posts</span></div><div><b data-n="11443866" data-f="m">11.4M</b><span>Total likes</span></div></div>
+          <p class="fine">Totals from <a href="https://gondola.cc/stephen_hintz" target="_blank" rel="noopener">Gondola</a>, as of December 10, 2026.</p>
         </div>
       </div>
     </section>
@@ -329,6 +331,14 @@ grid.addEventListener("click",e=>{
 lb.addEventListener("close",()=>stage.innerHTML="");
 $("#close").onclick=()=>lb.close();
 lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
+
+/* count-up for the stats */
+const fmtN=(n,f)=>f==="n"?Math.round(n).toLocaleString():(Math.floor(n/1e5)/10).toFixed(1)+(f==="m+"?"M+":"M");
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&"IntersectionObserver" in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target,end=+el.dataset.n,t0=performance.now();
+    const tick=t=>{const p=Math.min(1,(t-t0)/1400),v=end*(1-Math.pow(1-p,3));el.textContent=fmtN(v,el.dataset.f);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}),{threshold:.4});
+  document.querySelectorAll(".stats [data-n]").forEach(el=>io.observe(el));
+}
 
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>document.querySelector('.filters [data-f="'+a.dataset.go+'"]').click()));
 
