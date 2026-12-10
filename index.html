@@ -256,18 +256,21 @@ const PROJECTS = [
 const $=s=>document.querySelector(s);
 const grid=$("#grid"), lb=$("#lb"), stage=$("#stage");
 
-const CLIENTS=[ /* upload each logo to a "logos" folder in your repo using these file names; until then the name shows as text */
-  {n:"LOVB",logo:"logos/lovb.png"},
-  {n:"Nebraska Athletics",logo:"logos/nebraska.png"},
-  {n:"US Soccer Women's National Team",logo:"logos/usswnt.png"},
-  {n:"Hudl",logo:"logos/hudl.png"},
-  {n:"Georgia Athletics",logo:"logos/georgia.png"},
-  {n:"Maven Baseball Lab",logo:"logos/maven.png"},
-  {n:"College World Series of Omaha, Inc.",logo:"logos/cws-omaha.png"},
-  {n:"IMG Academy",logo:"logos/img-academy.png"}
+const CLIENTS=[ /* upload each logo to a "logos" folder using these file names (lowercase). png, svg, webp, jpg and jpeg all work; until a file is found the name shows as text */
+  {n:"LOVB",logo:"logos/lovb"},
+  {n:"Nebraska Athletics",logo:"logos/nebraska"},
+  {n:"US Soccer Women's National Team",logo:"logos/usswnt"},
+  {n:"Hudl",logo:"logos/hudl"},
+  {n:"NCAA",logo:"logos/ncaa"},
+  {n:"Georgia Athletics",logo:"logos/georgia"},
+  {n:"Maven Baseball Lab",logo:"logos/maven"},
+  {n:"College World Series of Omaha, Inc.",logo:"logos/cws-omaha"},
+  {n:"IMG Academy",logo:"logos/img-academy"}
 ];
+const EXT=["png","svg","webp","jpg","jpeg"];
+function logoEl(c){const im=new Image();im.alt=c.n;let k=0;im.onerror=()=>{if(++k<EXT.length)im.src=c.logo+"."+EXT[k];else im.replaceWith(c.n)};im.src=c.logo+"."+EXT[0];return im}
 const half=[...CLIENTS,...CLIENTS];
-$("#track").innerHTML=[...half,...half].map(c=>`<span class="cl">${c.logo?`<img src="${c.logo}" alt="${c.n}" onerror="this.replaceWith(this.alt)">`:c.n}</span>`).join("");
+[...half,...half].forEach(c=>{const sp=document.createElement("span");sp.className="cl";sp.append(logoEl(c));$("#track").append(sp)});
 
 const LABEL={social:"Social Content",feature:"Feature & Long-Form",venue:"In-Venue"};
 const GRAD=["#2a3f8f,#5b7bff","#1c2b4a,#3b6bb5","#1f4a3a,#4fa07c","#4a1c2b,#b53b6b","#2b1c4a,#7b3bb5","#1c3a4a,#3ba0b5"];
