@@ -10,13 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#EEF0EC; --ink:#0F1A24; --mute:#55616D; --line:#C9CEC8; --card:#E2E6E0; --accent:#2F4BFF; --rec:#E5322D;
+  --bg:#120D0D; --ink:#F4EEEA; --mute:#A39A96; --line:#2E2423; --accent:#E5322D; --logo:grayscale(1) brightness(0) invert(1) opacity(.65);
   --display:"Archivo","Arial Narrow",Arial,sans-serif; --body:"DM Sans",system-ui,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){--bg:#0E151C; --ink:#E8ECE7; --mute:#8D99A4; --line:#26323D; --card:#16212B; --accent:#7C93FF;}
-}
-:root[data-theme="dark"]{--bg:#0E151C; --ink:#E8ECE7; --mute:#8D99A4; --line:#26323D; --card:#16212B; --accent:#7C93FF;}
+:root[data-theme="light"]{--bg:#F6F1EE; --ink:#1A1212; --mute:#6B5F5C; --line:#DDD3CE; --accent:#C8231E; --logo:grayscale(1) brightness(0) opacity(.6);}
+body{overflow-x:clip}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
@@ -30,37 +28,58 @@ nav a{text-decoration:none;color:var(--mute);font-weight:500}
 nav a:hover{color:var(--ink)}
 #theme{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer}
 
-/* Hero: the viewfinder */
-.hero h1{font:900 clamp(1.9rem,8.2vw,6.5rem)/.98 var(--display);font-stretch:75%;letter-spacing:-.025em;margin:28px 0 28px}
+/* Hero */
+.hero{position:relative;overflow:hidden;min-height:min(86vh,780px);display:flex;align-items:flex-end;padding:40px 0 64px;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 55%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 90%,transparent) 0%,color-mix(in srgb,var(--bg) 62%,transparent) 45%,transparent 90%),linear-gradient(0deg,var(--bg) 0%,transparent 40%)}
+.scatter{position:absolute;inset:0;z-index:0}
+.scatter i{position:absolute;display:block;width:calc(var(--s)*clamp(130px,17vw,260px));aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center;transform:rotate(var(--r));opacity:.6;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:drift 9s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-16px) rotate(var(--r))}}
+.heroin{position:relative;z-index:2;width:100%}
+.hero h1{font:900 clamp(1.9rem,8.2vw,6.5rem)/.98 var(--display);font-stretch:75%;letter-spacing:-.025em;margin:6px 0 24px}
 .hero h1 span{display:block;white-space:nowrap}
-.vf{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#142033 0%,#1d3a5f 45%,#0c1622 100%);border-radius:6px;overflow:hidden;color:#fff;isolation:isolate}
-.vf::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(124,147,255,.35),transparent 55%);z-index:-1}
-.vf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.corner{position:absolute;width:36px;height:36px;border:2px solid rgba(255,255,255,.85)}
-.c1{top:18px;left:18px;border-right:0;border-bottom:0}.c2{top:18px;right:18px;border-left:0;border-bottom:0}
-.c3{bottom:18px;left:18px;border-right:0;border-top:0}.c4{bottom:18px;right:18px;border-left:0;border-top:0}
-.hud{position:absolute;font:500 .85rem/1 var(--body);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.rec{top:26px;left:70px;display:flex;align-items:center;gap:8px}
-.rec i{width:10px;height:10px;border-radius:50%;background:var(--rec);animation:blink 1.2s steps(2) infinite}
-.tc{top:26px;right:70px}
-.spec{bottom:26px;left:70px;opacity:.8}
-.soon{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(1.2rem,3.5vw,2.2rem) var(--display);font-stretch:110%;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:0 24px}
-.soon small{display:block;margin-top:10px;font:500 .9rem var(--body);letter-spacing:.04em;text-transform:none;opacity:.75}
-.play{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer;font:700 1.1rem var(--display);font-stretch:110%}
-.play span{display:flex;align-items:center;gap:14px;padding:16px 26px;border:2px solid #fff;border-radius:999px;transition:background .2s,color .2s}
-.play:hover span{background:#fff;color:#0c1622}
-.play svg{width:18px;height:18px;fill:currentColor}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.rec i{animation:none}}
-.lede{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:40px 0 24px;color:var(--mute)}
-.lede p:first-child{color:var(--ink);font:700 1.5rem/1.2 var(--display);font-stretch:90%}
+.sub{font:700 1.5rem/1.2 var(--display);font-stretch:90%;max-width:30ch}
+.sub2{color:var(--mute);max-width:52ch;margin:14px 0 28px}
+.kick{font:600 .8rem var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;background:var(--accent);color:#fff;text-decoration:none;font:600 .95rem var(--body);border:1px solid var(--accent);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.12)}.btn.ghost:hover{border-color:var(--accent)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+
+/* Clients marquee */
+.clients{border-block:1px solid var(--line);padding:20px 0 22px;overflow:hidden}
+.clients .kick{text-align:center;margin-bottom:14px}
+.marq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;width:max-content;animation:scroll 36s linear infinite}
+.marq:hover .track{animation-play-state:paused}
+.cl{display:flex;align-items:center;white-space:nowrap;font:800 clamp(1.1rem,2.4vw,1.7rem) var(--display);font-stretch:90%;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.cl::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 clamp(28px,5vw,64px)}
+.cl img{height:clamp(28px,4vw,44px);width:auto;filter:var(--logo)}
+@keyframes scroll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:12px}.scatter i{animation:none}}
+
+/* Built for the feed */
+.feed{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start;margin-top:8px}
+.feed p.lead{color:var(--mute);max-width:46ch;margin:18px 0 24px}
+.stats{border:1px solid var(--line);border-radius:10px;padding:28px}
+.stats .big{font:900 clamp(3rem,8vw,5.5rem)/1 var(--display);font-stretch:80%;color:var(--accent);margin:6px 0 4px}
+.stats .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+.stats .row b{display:block;font:800 2rem/1 var(--display);font-stretch:85%}
+.stats span,.stats p{color:var(--mute);font-size:.95rem}
+
+/* How I work */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:32px}
+.step{border-top:2px solid var(--accent);padding-top:16px}
+.step i{font:900 2.6rem/1 var(--display);font-stretch:80%;font-style:normal;color:var(--accent)}
+.step h3{font:800 1.4rem/1.2 var(--display);font-stretch:90%;margin:10px 0}
+.step p{color:var(--mute)}.step small{display:block;margin-top:14px;font:600 .75rem var(--body);letter-spacing:.14em;text-transform:uppercase}
 
 /* Work */
-section{padding:72px 0 0}
+section{padding:96px 0 0}
 h2{font:800 clamp(1.8rem,4vw,2.6rem)/1 var(--display);font-stretch:85%;letter-spacing:-.015em}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 28px}
 .filters button{background:none;border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:999px;font:500 .95rem var(--body);cursor:pointer}
-.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .tile{all:unset;display:block;cursor:pointer;border-radius:6px}
 .tile:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -94,37 +113,61 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
 .cap{padding:16px 20px;display:flex;justify-content:space-between;gap:16px;align-items:center}
 .cap button{background:none;border:1px solid #fff;color:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;font:inherit}
 
-@media (max-width:760px){.lede,.about{grid-template-columns:1fr}.hud.spec{display:none}.corner{width:24px;height:24px}.rec{left:52px}.tc{right:52px}}
+@media (max-width:760px){.about,.feed,.steps{grid-template-columns:1fr}.scatter i:nth-child(n+7){display:none}.hero{min-height:78vh}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
+<header class="top wrap">
     <a class="logo" href="#top">STEPHEN HINTZ</a>
     <nav>
-      <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
-      <button id="theme" aria-label="Toggle dark and light mode">Dark</button>
+      <a href="#work">Work</a><a href="#approach">How I work</a><a href="#about">About</a><a href="#contact">Contact</a>
+      <button id="theme" aria-label="Toggle dark and light mode">Light</button>
     </nav>
   </header>
 
-  <main id="top">
-    <div class="hero">
-      <h1><span>Sharing Stories.</span><span>Capturing Emotion.</span><span>Showcasing Brands.</span></h1>
-      <div class="vf" id="vf">
-        <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
-        <div class="hud rec"><i></i>REC</div>
-        <div class="hud tc" id="tc">00:00:00:00</div>
-        <div class="hud spec">6K RAW · 24 fps</div>
-        <button class="play" id="playReel"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Play the reel</span></button>
+<div class="hero" id="top">
+  <div class="scatter" id="scatter" aria-hidden="true"></div>
+  <div class="wrap heroin">
+    <p class="kick">Filmmaking + Creative Solutions</p>
+    <h1><span>Sharing Stories.</span><span>Capturing Emotion.</span><span>Showcasing Brands.</span></h1>
+    <p class="sub">Filmmaker specializing in sports creative, live-content, and documentary work.</p>
+    <p class="sub2">Available for game days, media days, season trailers, and brand work. Delivering a consistent, quality product to match your brand's identity.</p>
+    <div class="cta"><a class="btn" href="#work">View selected work</a><button class="btn ghost" id="playReel" hidden>Watch the reel</button></div>
+  </div>
+</div>
+
+<div class="clients" aria-label="Previous clients">
+  <p class="kick">Experience across</p>
+  <div class="marq"><div class="track" id="track"></div></div>
+</div>
+
+<div class="wrap">
+  <main>
+    <section id="feed">
+      <p class="kick">Social media + cross-platform work</p>
+      <div class="feed">
+        <div>
+          <h2>Built for the feed.</h2>
+          <p class="lead">From quick, hype social edits to live-event content and long-form documentary storytelling, made for athletics programs and national brands.</p>
+          <div class="cta">
+            <a class="btn" href="#work" data-go="social">Explore social content</a>
+            <a class="btn ghost" href="#work" data-go="feature">Feature &amp; long-form</a>
+            <a class="btn ghost" href="#work" data-go="venue">In-venue</a>
+          </div>
+        </div>
+        <!-- EDIT: replace these placeholder numbers with your real totals -->
+        <div class="stats">
+          <p class="kick">Across all channels</p>
+          <div class="big">00M+</div>
+          <p>Views across all channels</p>
+          <div class="row"><div><b>000</b><span>Credited posts</span></div><div><b>000K</b><span>Total likes</span></div></div>
+        </div>
       </div>
-      <div class="lede">
-        <p>Filmmaker specializing in sports creative, live-content, and documentary work.</p>
-        <p>Available for game days, media days, season trailers, and brand work. Delivering a consistent, quality product to match your brand's identity.</p>
-      </div>
-    </div>
+    </section>
 
     <section id="work">
-      <h2>Work</h2>
+      <p class="kick">01 / Selected work</p>
+      <h2>Selected work.</h2>
       <div class="filters" role="group" aria-label="Filter projects">
         <button aria-pressed="true" data-f="all">All</button>
         <button aria-pressed="false" data-f="social">Social Content</button>
@@ -134,10 +177,21 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
       <div class="grid" id="grid"></div>
     </section>
 
+    <section id="approach">
+      <p class="kick">02 / How I work</p>
+      <h2>From idea to final cut.</h2>
+      <div class="steps">
+        <div class="step"><i>01</i><h3>Plan the story.</h3><p>Every project starts with your brand, your audience, and a clear reason to watch. I shape the concept and shot list around what the content needs to do.</p><small>Concept + planning</small></div>
+        <div class="step"><i>02</i><h3>Capture the moment.</h3><p>On game days and on set, I'm after the emotion: the reaction, the crowd, the beat before the play. Clean footage, ready for the edit.</p><small>Production</small></div>
+        <div class="step"><i>03</i><h3>Deliver for the brand.</h3><p>Editing, color, and delivery built to match your brand's identity, cut for every platform you publish on.</p><small>Edit + delivery</small></div>
+      </div>
+    </section>
+
     <section id="about">
       <div class="about">
         <div>
-          <h2>About</h2>
+          <p class="kick">03 / About me</p>
+          <h2>About me.</h2>
           <p style="margin-top:20px">I have worked with numerous brands such as Nebraska Athletics, Georgia Athletics, US Soccer, NCAA, League One VB and more. I have a passion for all things film: from quick, hype edits to long-form documentary style work.</p>
           <p>I come with 5+ years of experience in the industry and am always looking to learn more and broaden my skillset.</p>
           <p>Let's work together and see what the power of film can do for your brand!</p>
@@ -152,6 +206,7 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
     </section>
 
     <section id="contact" class="contact">
+      <p class="kick">04 / Get in touch</p>
       <h2>Want to work together?</h2>
       <a class="big" href="mailto:stephenhintz28@gmail.com">stephenhintz28@gmail.com</a>
       <div class="social"><a href="https://www.linkedin.com/in/stephen-hintz/" target="_blank" rel="noopener">LinkedIn</a></div>
@@ -170,38 +225,60 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
    Each project is a video id from its link:
    vimeo.com/1252864603  ->  v:"vimeo", id:"1252864603"
    youtube.com/watch?v=ABC  ->  v:"yt", id:"ABC"
-   Titles and durations load automatically from the video.
+   Titles and durations load automatically unless you set "title".
+   h:"..." is the private-link code Vimeo adds to unlisted videos (needed to play them).
    "t" is only a fallback title if that lookup fails.
+   Optional per project: thumb:"thumbs/name.jpg" (your own cover image,
+   uploaded to the repo) and title:"My Title" (overrides the automatic one).
+   Example: {c:"social", v:"vimeo", id:"1252864603", t:"Social Cut", thumb:"thumbs/social1.jpg", title:"Season Opener"}
    Categories (c): social, feature, venue.
    REEL_URL: paste your reel's embed link here when it's done
    (e.g. "https://player.vimeo.com/video/123456789").
    While it's empty, the hero shows "Reel coming soon". */
 const REEL_URL = "";
 const PROJECTS = [
-  {c:"social", v:"vimeo", id:"1252864603", t:"Social Cut"},
-  {c:"social", v:"vimeo", id:"1252864554", t:"Social Cut"},
-  {c:"social", v:"vimeo", id:"1252864563", t:"Social Cut"},
-  {c:"social", v:"vimeo", id:"1252864595", t:"Social Cut"},
-  {c:"social", v:"vimeo", id:"1252864560", t:"Social Cut"},
-  {c:"social", v:"vimeo", id:"1252864599", t:"Social Cut"},
-  {c:"feature", v:"vimeo", id:"1252864498", t:"Feature"},
-  {c:"feature", v:"vimeo", id:"1252864499", t:"Feature"},
-  {c:"feature", v:"vimeo", id:"1252864500", t:"Feature"},
-  {c:"feature", v:"yt", id:"V8mh0Zrk7_o", t:"Feature"},
-  {c:"feature", v:"yt", id:"le0Gf_18KVE", t:"Feature"},
-  {c:"venue", v:"vimeo", id:"1252864519", t:"In-Venue"},
-  {c:"venue", v:"vimeo", id:"1252864501", t:"In-Venue"}
+  {c:"social", v:"vimeo", id:"1252864603", h:"8495e8bae1", t:"MCWS LSU vs WF - Game of the Century"},
+  {c:"social", v:"vimeo", id:"1252864554", h:"ddc093293c", t:"2026 Georgia Baseball Postseason Trailer"},
+  {c:"social", v:"vimeo", id:"1252864563", h:"ad2901580e", t:"Georgia Baseball 2025 Season Trailer"},
+  {c:"social", v:"vimeo", id:"1252864595", h:"33a3532046", t:"Georgia Baseball Clinches College World Series"},
+  {c:"social", v:"vimeo", id:"1252864560", h:"bfee1ec510", t:"2026 UNC College World Series Preview"},
+  {c:"social", v:"vimeo", id:"1252864599", h:"86e143d665", t:"Georgia Baseball College World Series Decal Reveal"},
+  {c:"feature", v:"vimeo", id:"1252864498", h:"537b36b7aa", t:"Georgia VB Senior Day"},
+  {c:"feature", v:"vimeo", id:"1252864499", h:"dc5d6bca0d", t:"Georgia Baseball Charlie Condon Draft Story"},
+  {c:"feature", v:"vimeo", id:"1252864500", h:"0022ce3be9", t:"LSU Baseball - Being A Champion Means"},
+  {c:"feature", v:"yt", id:"V8mh0Zrk7_o"},
+  {c:"feature", v:"yt", id:"le0Gf_18KVE"},
+  {c:"venue", v:"vimeo", id:"1252864519", h:"1ff9ba16fb", t:"Georgia Women's Basketball Show Open"},
+  {c:"venue", v:"vimeo", id:"1252864501", h:"20df89b49a", t:"Georgia Baseball 2025 Show Open"}
 ];
 /* =========================================== */
 
 const $=s=>document.querySelector(s);
 const grid=$("#grid"), lb=$("#lb"), stage=$("#stage");
 
+const CLIENTS=[ /* upload each logo to a "logos" folder in your repo using these file names; until then the name shows as text */
+  {n:"LOVB",logo:"logos/lovb.png"},
+  {n:"Nebraska Athletics",logo:"logos/nebraska.png"},
+  {n:"US Soccer Women's National Team",logo:"logos/usswnt.png"},
+  {n:"Hudl",logo:"logos/hudl.png"},
+  {n:"Georgia Athletics",logo:"logos/georgia.png"},
+  {n:"Maven Baseball Lab",logo:"logos/maven.png"},
+  {n:"College World Series of Omaha, Inc.",logo:"logos/cws-omaha.png"},
+  {n:"IMG Academy",logo:"logos/img-academy.png"}
+];
+const half=[...CLIENTS,...CLIENTS];
+$("#track").innerHTML=[...half,...half].map(c=>`<span class="cl">${c.logo?`<img src="${c.logo}" alt="${c.n}" onerror="this.replaceWith(this.alt)">`:c.n}</span>`).join("");
+
 const LABEL={social:"Social Content",feature:"Feature & Long-Form",venue:"In-Venue"};
 const GRAD=["#2a3f8f,#5b7bff","#1c2b4a,#3b6bb5","#1f4a3a,#4fa07c","#4a1c2b,#b53b6b","#2b1c4a,#7b3bb5","#1c3a4a,#3ba0b5"];
-const embedUrl=p=>p.v==="yt"?`https://www.youtube.com/embed/${p.id}`:`https://player.vimeo.com/video/${p.id}`;
+const embedUrl=p=>p.v==="yt"?`https://www.youtube.com/embed/${p.id}?autoplay=1`:`https://player.vimeo.com/video/${p.id}?${p.h?"h="+p.h+"&":""}autoplay=1`;
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
-PROJECTS.forEach((p,i)=>{p.g=`linear-gradient(135deg,${GRAD[i%GRAD.length]})`;});
+PROJECTS.forEach((p,i)=>{p.t=p.title||p.t||"Video"; p.g=`linear-gradient(135deg,${GRAD[i%GRAD.length]})`;});
+
+const SPOTS=[[2,6,-6,1],[24,2,4,.8],[46,8,-3,.95],[68,3,5,1.05],[86,14,-5,.85],[4,58,5,.9],[30,66,-4,1],[56,60,3,.85],[76,52,-6,1.05],[90,72,4,.8]];
+const ORDER=[6,0,8,11,2,9,12,3,7,4];
+$("#scatter").innerHTML=ORDER.map((pi,k)=>{const q=SPOTS[k];return `<i data-i="${pi}" style="left:${q[0]}%;top:${q[1]}%;--r:${q[2]}deg;--s:${q[3]};animation-delay:-${k*1.3}s;background-image:${PROJECTS[pi].g}"></i>`}).join("");
+const sc=(i,u)=>{const e=document.querySelector('#scatter [data-i="'+i+'"]'); if(e) e.style.backgroundImage=`url(${u})`};
 
 grid.innerHTML=PROJECTS.map((p,i)=>`
   <button class="tile" data-c="${p.c}" data-i="${i}" aria-label="Play project ${i+1}, ${LABEL[p.c]}">
@@ -212,16 +289,19 @@ grid.innerHTML=PROJECTS.map((p,i)=>`
 /* Pull real thumbnails, titles, durations. Falls back to the gradient if blocked. */
 PROJECTS.forEach(async(p,i)=>{
   const tile=grid.children[i];
+  const th=tile.querySelector(".thumb");
+  if(p.title){p.t=p.title; tile.querySelector("b").textContent=p.title;}
+  if(p.thumb){th.style.backgroundImage=`url(${p.thumb})`; th.style.backgroundSize="cover"; th.style.backgroundPosition="center"; sc(i,p.thumb);}
   try{
     if(p.v==="yt"){
-      tile.querySelector(".thumb").style.backgroundImage=`url(https://i.ytimg.com/vi/${p.id}/hqdefault.jpg)`;
+      if(!p.thumb){const u=`https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`; tile.querySelector(".thumb").style.backgroundImage=`url(${u})`; sc(i,u);}
       const r=await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${p.id}&format=json`);
-      const d=await r.json(); p.t=d.title; tile.querySelector("b").textContent=d.title;
+      const d=await r.json(); if(!p.title){p.t=d.title; tile.querySelector("b").textContent=d.title;}
     }else{
-      const r=await fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${p.id}&width=640`);
-      const d=await r.json(); p.t=d.title;
-      tile.querySelector(".thumb").style.backgroundImage=`url(${d.thumbnail_url})`;
-      tile.querySelector("b").textContent=d.title;
+      const r=await fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${p.id}${p.h?"/"+p.h:""}&width=640`);
+      const d=await r.json();
+      if(!p.title){p.t=d.title; tile.querySelector("b").textContent=d.title;}
+      if(!p.thumb){tile.querySelector(".thumb").style.backgroundImage=`url(${d.thumbnail_url})`; sc(i,d.thumbnail_url);}
       const dur=tile.querySelector(".dur"); dur.textContent=fmt(d.duration); dur.hidden=false; p.d=dur.textContent;
     }
     tile.querySelector(".thumb").style.backgroundSize="cover";
@@ -238,31 +318,25 @@ function frame(url){return `<iframe src="${url}" allow="autoplay; fullscreen; pi
 grid.addEventListener("click",e=>{
   const t=e.target.closest(".tile"); if(!t) return;
   const p=PROJECTS[t.dataset.i];
-  stage.innerHTML=frame(embedUrl(p)+(p.v==="yt"?"?autoplay=1":"?autoplay=1"));
+  stage.innerHTML=frame(embedUrl(p));
   $("#capT").textContent=p.t; $("#capM").textContent=LABEL[p.c]+(p.d?" · "+p.d:"");
-  const L=$("#capL"); L.href=p.v==="yt"?`https://www.youtube.com/watch?v=${p.id}`:`https://vimeo.com/${p.id}`; L.textContent=p.v==="yt"?"Open on YouTube":"Open on Vimeo";
+  const L=$("#capL"); L.href=p.v==="yt"?`https://www.youtube.com/watch?v=${p.id}`:`https://vimeo.com/${p.id}${p.h?"/"+p.h:""}`; L.textContent=p.v==="yt"?"Open on YouTube":"Open on Vimeo";
   lb.showModal();
 });
 lb.addEventListener("close",()=>stage.innerHTML="");
 $("#close").onclick=()=>lb.close();
 lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
 
-if(REEL_URL){
-  $("#playReel").onclick=()=>{$("#vf").innerHTML=frame(REEL_URL+(REEL_URL.includes("?")?"&":"?")+"autoplay=1")};
-}else{
-  $("#playReel").outerHTML='<div class="soon"><div>Reel coming soon<small>Scroll down for the work</small></div></div>';
-}
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",()=>document.querySelector('.filters [data-f="'+a.dataset.go+'"]').click()));
 
-/* timecode */
-const tc=$("#tc"); let f=0;
-const pad=n=>String(n).padStart(2,"0");
-if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
-  setInterval(()=>{f++;const s=Math.floor(f/24);tc.textContent=`${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}:${pad(f%24)}`},1000/24);
+if(REEL_URL){
+  const rb=$("#playReel"); rb.hidden=false;
+  rb.onclick=()=>{stage.innerHTML=frame(REEL_URL+(REEL_URL.includes("?")?"&":"?")+"autoplay=1"); $("#capT").textContent="Reel"; $("#capM").textContent="Stephen Hintz"; $("#capL").removeAttribute("href"); $("#capL").textContent=""; lb.showModal();};
 }
 
 /* theme */
 const root=document.documentElement, tb=$("#theme");
-const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+const isDark=()=>root.dataset.theme!=="light";
 const label=()=>tb.textContent=isDark()?"Light":"Dark";
 tb.onclick=()=>{root.dataset.theme=isDark()?"light":"dark";label()};
 label();
