@@ -32,7 +32,9 @@ nav a:hover{color:var(--ink)}
 .hero{position:relative;overflow:hidden;min-height:min(86vh,780px);display:flex;align-items:flex-end;padding:40px 0 64px;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--accent) 28%,transparent),transparent 55%)}
 .hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 90%,transparent) 0%,color-mix(in srgb,var(--bg) 62%,transparent) 45%,transparent 90%),linear-gradient(0deg,var(--bg) 0%,transparent 40%)}
-.scatter{position:absolute;inset:-28% -22%;z-index:0;display:grid;grid-template-columns:repeat(8,1fr);gap:14px;align-content:start;transform:perspective(1500px) rotateX(16deg) rotateZ(-9deg);opacity:.55}
+.scatter{position:absolute;inset:-28% -22%;z-index:0;transform:perspective(1500px) rotateX(16deg) rotateZ(-9deg);opacity:.55}
+.sg{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;padding-bottom:14px;animation:sgscroll 150s linear infinite}
+@keyframes sgscroll{to{transform:translateY(-50%)}}
 .scatter i{display:block;aspect-ratio:16/9;border-radius:6px;background-size:cover;background-position:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .heroin{position:relative;z-index:2;width:100%}
 .hero h1{font:900 clamp(1.9rem,8.2vw,6.5rem)/.98 var(--display);font-stretch:75%;letter-spacing:-.025em;margin:6px 0 24px}
@@ -55,7 +57,7 @@ nav a:hover{color:var(--ink)}
 .cl::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 clamp(28px,5vw,64px)}
 .cl img{height:clamp(28px,4vw,44px);width:auto;filter:var(--logo)}
 @keyframes scroll{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:12px}}
+@media (prefers-reduced-motion:reduce){.sg{animation:none}.track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:12px}}
 
 /* Built for the feed */
 .feed{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start;margin-top:8px}
@@ -113,7 +115,7 @@ dialog::backdrop{background:rgba(5,10,15,.8)}
 .cap{padding:16px 20px;display:flex;justify-content:space-between;gap:16px;align-items:center}
 .cap button{background:none;border:1px solid #fff;color:#fff;border-radius:999px;padding:6px 16px;cursor:pointer;font:inherit}
 
-@media (max-width:760px){.about,.feed,.steps{grid-template-columns:1fr}.scatter{grid-template-columns:repeat(4,1fr)}.hero{min-height:78vh}}
+@media (max-width:760px){.about,.feed,.steps{grid-template-columns:1fr}.sg{grid-template-columns:repeat(3,1fr)}.hero{min-height:78vh}}
 </style>
 </head>
 <body>
@@ -279,7 +281,10 @@ const embedUrl=p=>p.v==="yt"?`https://www.youtube.com/embed/${p.id}?autoplay=1`:
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
 PROJECTS.forEach((p,i)=>{p.t=p.title||p.t||"Video"; p.g=`linear-gradient(135deg,${GRAD[i%GRAD.length]})`;});
 
-$("#scatter").innerHTML=Array.from({length:56},(_,k)=>{const pi=(k*5)%PROJECTS.length;return `<i data-i="${pi}" style="background-image:${PROJECTS[pi].g}"></i>`}).join("");
+const cats={social:[],feature:[],venue:[]},cnt={social:0,feature:0,venue:0},names=["social","feature","venue"];
+PROJECTS.forEach((p,i)=>cats[p.c].push(i));
+const tiles=Array.from({length:48},(_,k)=>{const c=names[(k%6+Math.floor(k/6))%3],l=cats[c],pi=l[cnt[c]++%l.length];return `<i data-i="${pi}" style="background-image:${PROJECTS[pi].g}"></i>`}).join("");
+$("#scatter").innerHTML=`<div class="sg">${tiles}${tiles}</div>`;
 const sc=(i,u)=>document.querySelectorAll('#scatter [data-i="'+i+'"]').forEach(e=>e.style.backgroundImage=`url(${u})`);
 
 grid.innerHTML=PROJECTS.map((p,i)=>`
