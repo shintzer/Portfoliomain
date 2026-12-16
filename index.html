@@ -251,6 +251,7 @@ const PROJECTS = [
   {c:"feature", v:"vimeo", id:"1252864500", h:"0022ce3be9", t:"LSU Baseball - Being A Champion Means"},
   {c:"feature", v:"yt", id:"V8mh0Zrk7_o"},
   {c:"feature", v:"yt", id:"le0Gf_18KVE"},
+  {c:"feature", v:"yt", id:"Fe4voSKcIiQ"},
   {c:"venue", v:"vimeo", id:"1252864519", h:"1ff9ba16fb", t:"Georgia Women's Basketball Show Open"},
   {c:"venue", v:"vimeo", id:"1252864501", h:"20df89b49a", t:"Georgia Baseball 2025 Show Open"}
 ];
@@ -281,9 +282,27 @@ const embedUrl=p=>p.v==="yt"?`https://www.youtube.com/embed/${p.id}?autoplay=1`:
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
 PROJECTS.forEach((p,i)=>{p.t=p.title||p.t||"Video"; p.g=`linear-gradient(135deg,${GRAD[i%GRAD.length]})`;});
 
-const cats={social:[],feature:[],venue:[]},cnt={social:0,feature:0,venue:0},names=["social","feature","venue"];
-PROJECTS.forEach((p,i)=>cats[p.c].push(i));
-const tiles=Array.from({length:48},(_,k)=>{const c=names[(k%6+Math.floor(k/6))%3],l=cats[c],pi=l[cnt[c]++%l.length];return `<i data-i="${pi}" style="background-image:${PROJECTS[pi].g}"></i>`}).join("");
+/* Hero grid order: seeded shuffle so the same video never repeats within 6 tiles, categories stay mixed, and the loop is seamless */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function buildOrder(n,w){
+  const m=PROJECTS.length;
+  for(let seed=1;seed<400;seed++){
+    const r=rng(seed),seq=[],cnt=Array(m).fill(0);let ok=true;
+    for(let k=0;k<n&&ok;k++){
+      const bad=new Set();
+      seq.forEach((v,j)=>{if(k-j<=w||n-(k-j)<=w)bad.add(v)});
+      let cand=[...Array(m).keys()].filter(i=>!bad.has(i));
+      if(!cand.length){ok=false;break}
+      const mn=Math.min(...cand.map(i=>cnt[i]));cand=cand.filter(i=>cnt[i]===mn);
+      const nb=[seq[k-1],seq[k-6]].filter(x=>x!==undefined).map(i=>PROJECTS[i].c);
+      const c2=cand.filter(i=>!nb.includes(PROJECTS[i].c));if(c2.length)cand=c2;
+      const pick=cand[Math.floor(r()*cand.length)];seq.push(pick);cnt[pick]++;
+    }
+    if(ok)return seq;
+  }
+  return Array.from({length:n},(_,k)=>(k*5)%m);
+}
+const tiles=buildOrder(48,6).map(pi=>`<i data-i="${pi}" style="background-image:${PROJECTS[pi].g}"></i>`).join("");
 $("#scatter").innerHTML=`<div class="sg">${tiles}${tiles}</div>`;
 const sc=(i,u)=>document.querySelectorAll('#scatter [data-i="'+i+'"]').forEach(e=>e.style.backgroundImage=`url(${u})`);
 
