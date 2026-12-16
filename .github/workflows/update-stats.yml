@@ -1,0 +1,53 @@
+name: Update Gondola stats
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # every day at 11:00 UTC
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read totals from Gondola
+        run: |
+          python3 - <<'PY'
+          import re, json, sys, datetime, urllib.request
+          req = urllib.request.Request("https://gondola.cc/stephen_hintz",
+                                       headers={"User-Agent": "Mozilla/5.0 (portfolio-stats-updater)"})
+          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+          html = re.sub(r"(?is)<(script|style).*?</\1>", " ", html)
+          text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+          def num(label):
+              m = re.search(label + r"\s*([\d,]+)", text)
+              if not m:
+                  sys.exit("Could not find " + label + " on the Gondola page")
+              return int(m.group(1).replace(",", ""))
+          new = {"posts": num("Total Posts"), "views": num("Total Views"), "likes": num("Total Likes")}
+          old = json.load(open("stats.json"))
+          if min(new.values()) <= 0 or any(new[k] < old[k] * 0.9 for k in new):
+              sys.exit("Numbers look wrong, not saving: " + str(new))
+          if all(new[k] == old[k] for k in new):
+              print("No change"); sys.exit(0)
+          new["updated"] = datetime.date.today().isoformat()
+          json.dump(new, open("stats.json", "w"))
+          print("Updated:", new)
+          PY
+
+      - name: Save and republish if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet stats.json; then echo "Nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          git commit -m "Update Gondola stats"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
